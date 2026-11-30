@@ -48,30 +48,37 @@ double* findTriangleLengthsFromRectanglePoints(double* points, double* triangleS
 	// Loop 3: trangle3 gets assigned sides AC, CD, DA
 	// Loop 4: trangle4 gets assigned sides BC, CD, DB
 
-	// For each of the 4 corner triangles of the quadrilateral that the 4 points form,
-	// loop through all the 3 sides of each triangle, for each line/side,
-	// set the current index of the point we are looking at to one of the 4 points whose
-	// order is stored in the matrix pointsIndices, then set the next index to the following index
-	// then set x1, y1, x2, y2 to the coordinates of point 1 and point 2
-	// (the points we're currently looking at relative to each other, not literally point 1 and point 2)
-	// then find the differences of the x's and y's, and use them to find the side length of the current
-	// side using the pythagorean theorem. That resukt will be the side length of the current side
-	// The side length is then stored to the corresponding index of the triangle and side numbers for that side
-
+	// For each of the 4 corner triangles of the quadrilateral that the 4 points form.
 	for (int tri = 0; tri < NUM_OF_TRIANGLES; tri++) {
+		// Loop through all the 3 sides of each triangle.
 		for (int i = 0; i < NUM_OF_TRI_SIDES; i++) {
+			// Set the current index of the point we are looking to a variable
+			// The right side of the assignment is an index
+			// in a matrix called pointsIndice
+			// which holds the indexs for the points in the points array
 			int currPointIndex = pointIndices[tri][i];        
+			
+			// Set nextPointIndex to the the point next to the currPointIndex.
+			// If currPointIndex is on the last point index for that row, 
+			// nextPointIndex wraps around and gets set to the first point in that row's index
 			int nextPointIndex = pointIndices[tri][(i + 1) % NUM_OF_TRI_POINTS];
 
+			// Set x1, y1, x2, y2 to the coordinates of the current point and next point
 			double x1 = points[currPointIndex * SIZE_OF_POINT + X_COORD];
 			double y1 = points[currPointIndex * SIZE_OF_POINT + Y_COORD];
 
 			double x2 = points[nextPointIndex * SIZE_OF_POINT + X_COORD];
 			double y2 = points[nextPointIndex * SIZE_OF_POINT + Y_COORD];
 
+			// Finds the differences of the x's and y's, 
+			// and use them to find the side length of the current side using the pythagorean theorem. 
 			// distance/length formula = sqrt( (x2 - x1)^2 + (y2 - y1)^2 )
 			double dx = x2 - x1;
 			double dy = y2 - y1;
+
+			// The result will be the side length of the current side
+			// The side length is then stored to 
+			// the corresponding location which matches the triangle and side(1-3)
 			triangleSideLengths[tri * NUM_OF_TRI_SIDES + i] = sqrt(dx * dx + dy * dy);
 		}
 	}
@@ -117,10 +124,12 @@ bool isARectangle(double* rectangleTriangleSideLengths) {
 		double s2 = rectangleTriangleSideLengths[tri * NUM_OF_TRI_SIDES + SIDE_LEN_2];
 		double s3 = rectangleTriangleSideLengths[tri * NUM_OF_TRI_SIDES + SIDE_LEN_3];
 		
+		// Get the angles to each corresponding side and store to arr
 		double anglesArr[3] = { 0,0,0 };
 		double* angles = findRectangleTriangleAngles(s1, s2, s3, anglesArr);
 		if (angles == NULL) return false;
 
+		// Tracks if the current triangle has a 90 degree angle within it
 		bool currTriHas90 = false;
 
 		for (int i = 0; i < NUM_OF_TRI_ANGLES; i++) {
@@ -129,11 +138,15 @@ bool isARectangle(double* rectangleTriangleSideLengths) {
 			// And just rounding it normally with integer truncation would give incorrect results
 			// in some cases, which is why this method is used.
 			if (fabs(angles[i] - 90.0) < ANGLE_ERROR) {
+				// Marked true since the angle is 90 degrees
 				currTriHas90 = true;
+
+				// breaks out of the current loop because the current triangle already has a 90 degree angle
 				break;
 			}
 		}
 
+		// If the current trangle has no 90 degree angle, then the quadrilateral is not a rectangle
 		if (!currTriHas90) return false;
 	}
 
