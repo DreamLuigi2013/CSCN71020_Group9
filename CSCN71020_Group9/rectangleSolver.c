@@ -6,100 +6,136 @@
 
 #include "rectangleSolver.h"
 
-#define SIDE_LEN_1 0
-#define SIDE_LEN_2 1
-#define SIDE_LEN_3 2
-#define NUM_OF_TRI_SIDES 3
-#define NUM_OF_TRIANGLES 3
-
 #define X_COORD 0
 #define Y_COORD 1
 #define SIZE_OF_POINT 2
 
-double* findTriangleLengthsFromRectanglePoints(double* points) {
-	double triangle1[NUM_OF_TRI_SIDES];
-	double triangle2[NUM_OF_TRI_SIDES];
-	double triangle3[NUM_OF_TRI_SIDES];
+#define NUM_OF_TRI_SIDES 3
+#define NUM_OF_TRI_POINTS 3
+#define NUM_OF_TRI_ANGLES 3
+#define NUM_OF_TRIANGLES 4
 
-	//This finds AB, BC, CA
-	for (int i = 0; i < NUM_OF_TRI_SIDES; i++) {
-		int nextPoint = (i + 1) % 3;
+#define P1 0
+#define P2 1
+#define P3 2
+#define P4 3
 
-		int x1 = points[i * SIZE_OF_POINT + X_COORD];
-		int y1 = points[i * SIZE_OF_POINT + Y_COORD];
+#define SIDE_LEN_1 0
+#define SIDE_LEN_2 1
+#define SIDE_LEN_3 2
+#define ANGLE_ERROR 0.000000001
 
-		printf("test x1 = %d \n", x1);
-		printf("test y1 = %d \n", y1);
+double* findTriangleLengthsFromRectanglePoints(double* points, double* triangleSideLengths) {
+	if (points == NULL || triangleSideLengths == NULL) return NULL;
 
-		int x2 = points[nextPoint * SIZE_OF_POINT + X_COORD];
-		int y2 = points[nextPoint * SIZE_OF_POINT + Y_COORD];
+	// triangleSideLengths
+	// [ 0  0  0 ] triangle1
+	// [ 0  0  0 ] triangle2
+	// [ 0  0  0 ] triangle3
+	// [ 0  0  0 ] triangle4
 
-		printf("test x2 = %d \n", x2);
-		printf("test y2 = %d \n", y2);
-
-
-		// triangle 1 side i+1 length = sqrt( (x2 - x1)^2 + (y2 - y1)^2 )
-		triangle1[i] = sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
-		printf("%f \n", triangle1[i]);
-
-	}
-	printf("This is triangle 1\n\n");
-
-	//This finds AB, BC, CA
-	for (int i = 0; i < 3;i++)
+	// This is an array representing the triangles but insetad of actual points, they are the indices of the points
+	int pointIndices[4][3] =
 	{
-		int order[] = { 0, 1, 3, 0 };
+		{ P1, P2, P3 }, // [ 0  1  2 ] | [ A  B  C ] | 0 > 1 > 2 > 0 | A > B > C > A
+		{ P1, P2, P4 }, // [ 0  1  3 ] | [ A  B  D ] | 0 > 1 > 3 > 0 | A > B > D > A
+		{ P1, P3, P4 }, // [ 0  2  3 ] | [ A  C  D ] | 0 > 2 > 3 > 0 | A > C > D > A
+		{ P2, P3, P4 }  // [ 1  2  3 ] | [ B  C  D ] | 1 > 2 > 3 > 1 | B > C > D > B
+	};
 
-		int currentPoint = order[i]; // 0 > 1 > 3 > 0
-		int nextPoint = order[i + 1]; // 1 > 3 > 0 > 0
-		int x1, x2, y1, y2;
+	// Loop 1: trangle1 gets assigned sides AB, BC, CA
+	// Loop 2: trangle2 gets assigned sides AB, BD, DA
+	// Loop 3: trangle3 gets assigned sides AC, CD, DA
+	// Loop 4: trangle4 gets assigned sides BC, CD, DB
 
-		x1 = points[currentPoint * SIZE_OF_POINT + X_COORD];
-		y1 = points[currentPoint * SIZE_OF_POINT + Y_COORD];
-		printf("test x1 = %d \n", x1);
-		printf("test y1 = %d \n", y1);
+	// For each of the 4 corner triangles of the quadrilateral that the 4 points form,
+	// loop through all the 3 sides of each triangle, for each line/side,
+	// set the current index of the point we are looking at to one of the 4 points whose
+	// order is stored in the matrix pointsIndices, then set the next index to the following index
+	// then set x1, y1, x2, y2 to the coordinates of point 1 and point 2
+	// (the points we're currently looking at relative to each other, not literally point 1 and point 2)
+	// then find the differences of the x's and y's, and use them to find the side length of the current
+	// side using the pythagorean theorem. That resukt will be the side length of the current side
+	// The side length is then stored to the corresponding index of the triangle and side numbers for that side
 
+	for (int tri = 0; tri < NUM_OF_TRIANGLES; tri++) {
+		for (int i = 0; i < NUM_OF_TRI_SIDES; i++) {
+			int currPointIndex = pointIndices[tri][i];        
+			int nextPointIndex = pointIndices[tri][(i + 1) % NUM_OF_TRI_POINTS];
 
-		x2 = points[nextPoint * SIZE_OF_POINT + X_COORD];
-		y2 = points[nextPoint * SIZE_OF_POINT + Y_COORD];
-		printf("test x2 = %d \n", x2);
-		printf("test y2 = %d \n", y2);
+			double x1 = points[currPointIndex * SIZE_OF_POINT + X_COORD];
+			double y1 = points[currPointIndex * SIZE_OF_POINT + Y_COORD];
 
+			double x2 = points[nextPointIndex * SIZE_OF_POINT + X_COORD];
+			double y2 = points[nextPointIndex * SIZE_OF_POINT + Y_COORD];
 
-
-		Triangle2[i] = sqrt((pow((x2 - x1), 2) + pow((y2 - y1), 2)));
-		printf("%f \n", Triangle2[i]);
-
+			// distance/length formula = sqrt( (x2 - x1)^2 + (y2 - y1)^2 )
+			double dx = x2 - x1;
+			double dy = y2 - y1;
+			triangleSideLengths[tri * NUM_OF_TRI_SIDES + i] = sqrt(dx * dx + dy * dy);
+		}
 	}
-	printf("This is triangle 2\n\n");
+
+	return triangleSideLengths;
+}
 
 
-	for (int i = 0; i < 3;i++)
-	{
-		int order[] = { 0, 2, 3, 0 };
+double convertToDegreesRect(double rad) {
+	return rad * (180.0 / M_PI);
+}
 
-		int currentPoint = order[i]; // 0 > 2 > 3 > 0
-		int nextPoint = order[i + 1]; // 2 > 3 > 0 > 0
-		int x1, x2, y1, y2;
+double convertToRadiansRect(double deg) {
+	return deg * (M_PI / 180.0);
+}
 
-		x1 = points[currentPoint][0];
-		y1 = points[currentPoint][1];
-		printf("test x1 = %d \n", x1);
-		printf("test y1 = %d \n", y1);
+double* findRectangleTriangleAngles(double side1, double side2, double side3, double* angles) {
+	if (side1 <= 0 || side2 <= 0 || side3 <= 0 || angles == NULL) return NULL;
 
+	// c^2 = a^2 + b^2 - 2ab*cos(C)
+	// C = arccos( (a^2 + b^2 - c^2) / (2ab) )
 
-		x2 = points[nextPoint][0];
-		y2 = points[nextPoint][1];
-		printf("test x2 = %d \n", x2);
-		printf("test y2 = %d \n", y2);
+	// a^2 = b^2 + c^2 - 2bc*cos(A)
+	// A = arccos( (b^2 + c^2 - a^2) / (2bc) )
 
+	// b^2 = a^2 + c^2 - 2ac*cos(B)
+	// B = arccos( (a^2 + c^2 - b^2) / (2ac) )
 
+	// 180/pi = math to convert radians into degrees
+	angles[0] = convertToDegreesRect(acos((side2 * side2 + side3 * side3 - side1 * side1) / (2.0 * side2 * side3)));
+	angles[1] = convertToDegreesRect(acos((side1 * side1 + side3 * side3 - side2 * side2) / (2.0 * side1 * side3)));
+	angles[2] = 180.0 - angles[0] - angles[1];
 
-		Triangle3[i] = sqrt((pow((x2 - x1), 2) + pow((y2 - y1), 2)));
-		printf("%f \n", Triangle3[i]);
+	return angles;
+}
 
+bool isARectangle(double* rectangleTriangleSideLengths) {
+	if (rectangleTriangleSideLengths == NULL) return false;
+
+	for (int tri = 0; tri < NUM_OF_TRIANGLES; tri++) {
+		// Set each side length variable to its corresponding three side lengths of the current triangle
+		double s1 = rectangleTriangleSideLengths[tri * NUM_OF_TRI_SIDES + SIDE_LEN_1];
+		double s2 = rectangleTriangleSideLengths[tri * NUM_OF_TRI_SIDES + SIDE_LEN_2];
+		double s3 = rectangleTriangleSideLengths[tri * NUM_OF_TRI_SIDES + SIDE_LEN_3];
+		
+		double anglesArr[3] = { 0,0,0 };
+		double* angles = findRectangleTriangleAngles(s1, s2, s3, anglesArr);
+		if (angles == NULL) return false;
+
+		bool currTriHas90 = false;
+
+		for (int i = 0; i < NUM_OF_TRI_ANGLES; i++) {
+			// Checks if the floating point absolute value is less than some error term.
+			// Since the angle value is not an integer, subtracting 90 degrees won't return 0.
+			// And just rounding it normally with integer truncation would give incorrect results
+			// in some cases, which is why this method is used.
+			if (fabs(angles[i] - 90.0) < ANGLE_ERROR) {
+				currTriHas90 = true;
+				break;
+			}
+		}
+
+		if (!currTriHas90) return false;
 	}
-	printf("This is triangle 3\n\n");
 
-	return 0;
+	return true;
 }

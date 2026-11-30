@@ -3,97 +3,59 @@
 
 #include "rectangle.h"
 
+#define NUM_OF_POINTS 4
+
 double* pointsCoordinates(double* points) {
-	double point = 0;
-	int check;
+	if (points == NULL) return NULL;
 
-	for (int i = 0; i < 4; i++) {
-		for (int j = 0; j < 2; j++) {
-			if (j == 0) {
-				printf("Please enter your x coordinate for point %d: ", i + 1);
+	double pointX = 0;
+	double pointY = 0;
 
-				while (scanf_s("%lf", &point) != 1) {
-					printf("Invalid Input! Please try again.\n");
+	int invalidInputBufferClearer;
+	int scanfVal;
+	bool valid;
 
-					printf("Please enter your x coordinate for point %d: ", i + 1);
+	for (int i = 0; i < NUM_OF_POINTS; i++) {
+		do {
+			valid = false;
 
-					while ((check = getchar()) != '\n' && check != EOF);
-				}
-				*(points + (i * 2) + j) = point;
+			printf("Please enter your x coordinate for point %d: ", i + 1);
+			scanfVal = scanf_s("%lf", &pointX);
+
+			if (scanfVal == 0 || scanfVal == EOF) {
+				printf("Invalid Input! Please try again.\n");
+
+				while ((invalidInputBufferClearer = getchar()) != '\n' && invalidInputBufferClearer != EOF);
+
+				printf("\n");
+				continue;
 			}
-			else {
-				printf("Please enter your y coordinate for point %d: ", i + 1);
 
-				while (scanf_s("%lf", &point) != 1) {
-					printf("Invalid Input! Please try again.\n");
+			valid = true;
+		} while (!valid);
+		*(points + ((i * 2) + 0)) = pointX;
 
-					printf("Please enter your y coordinate for point %d: ", i + 1);
+		do {
+			valid = false;
 
-					while ((check = getchar()) != '\n' && check != EOF);
-				}
-				*(points + (i * 2) + j) = point;
+			printf("Please enter your y coordinate for point %d: ", i + 1);
+			scanfVal = scanf_s("%lf", &pointY);
+
+			if (scanfVal == 0 || scanfVal == EOF) {
+				printf("Invalid Input! Please try again.\n");
+
+				while ((invalidInputBufferClearer = getchar()) != '\n' && invalidInputBufferClearer != EOF);
+
+				printf("\n");
+				continue;
 			}
-		}
+
+			valid = true;
+		} while (!valid);
+		*(points + ((i * 2) + 1)) = pointY;
+
+		printf("\n");
 	}
 
 	return points;
 }
-
-/*
-#define X_OFFSET 0
-#define Y_OFFSET 1
-#define SIZE_OF_POINT 2
-
-double* pointsCoordinates(double* points) {
-	double x_val = 0;
-	double y_val = 0;
-	int invalidChar;
-
-	for (int r = 0; r < 4; r++) {
-		bool valid;
-		int scanf_val;
-
-		// X VALUE
-		do {
-			valid = false;
-
-			printf("Please enter your x coordinate for point %d: ", r + 1);
-			scanf_val = scanf_s("%lf", &x_val);
-
-			if (scanf_val != 1) {
-				printf("Error! Invalid Input! Input must be a nunumber. Please try again.\n\n");
-
-				while ((invalidChar = getchar()) != '\n' && invalidChar != EOF);
-				continue;
-			}
-			printf("\n");
-
-			valid = true;
-		} while (!valid);
-
-		points[(r * SIZE_OF_POINT) + X_OFFSET] = x_val;
-		
-		// Y VALUE
-		do {
-			valid = false;
-
-			printf("Please enter your y coordinate for point %d: ", r + 1);
-			scanf_val = scanf_s("%lf", &y_val);
-
-			if (scanf_val != 1) {
-				printf("Error! Invalid Input! Input must be a nunumber. Please try again.\n\n");
-
-				while ((invalidChar = getchar()) != '\n' && invalidChar != EOF);
-				continue;
-			}
-			printf("\n");
-
-			valid = true;
-		} while (!valid);
-
-		points[(r * SIZE_OF_POINT) + Y_OFFSET] = y_val;
-			
-	}
-	return points;
-}
-*/

@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-void getTriangleSideInput(double* out, int side_num);
+int getTriangleSideInput(double* out, int side_num);
 double* getTriangleSides(double* triangleSides);
 
 #ifdef __cplusplus

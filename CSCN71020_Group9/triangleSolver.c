@@ -6,29 +6,28 @@
 
 #include "triangleSolver.h"
 
-char* analyzeTriangle(double side1, double side2, double side3) {
-	char* result = "";
+#define ERROR -1
+#define SUCCESS 0
 
+char* analyzeTriangle(double side1, double side2, double side3) {
 	if (side1 <= 0 || side2 <= 0 || side3 <= 0) {
-		result = "Not a triangle";
+		return "Not a triangle";
 	}
 	else if (side1 == side2 && side1 == side3) {
-		result = "Equilateral Triangle";
+		return "Equilateral Triangle";
 	}
 	else if ((side1 == side2 && side3 < (side1 + side2)) ||
-		(side1 == side3 && side2 < (side1 + side3)) ||
-		(side2 == side3 && side1 < (side2 + side3))) 
+		     (side1 == side3 && side2 < (side1 + side3)) ||
+		     (side2 == side3 && side1 < (side2 + side3))) 
 	{
-		result = "Isosceles Triangle";
+		return "Isosceles Triangle";
 	}
 	else if ((side1 + side2 > side3) && (side2 + side3 > side1) && (side3 + side1 > side2)) {
-		result = "Scalene Triangle";
+		return "Scalene Triangle";
 	}
 	else {
-		result = "Not a triangle";
+		return "Not a triangle";
 	}
-
-	return result;
 }
 
 double convertToDegrees(double rad) {
@@ -39,7 +38,9 @@ double convertToRadians(double deg) {
 	return deg * (M_PI / 180.0);
 }
 
-void triangleAngleFinder(double side1, double side2, double side3, double* angles) {
+double* triangleAngleFinder(double side1, double side2, double side3, double* angles) {
+	if (side1 <= 0 || side2 <= 0 || side3 <= 0 || angles == NULL) return NULL;
+
 	// c^2 = a^2 + b^2 - 2ab*cos(C)
 	// C = arccos( (a^2 + b^2 - c^2) / (2ab) )
 
@@ -53,4 +54,6 @@ void triangleAngleFinder(double side1, double side2, double side3, double* angle
 	angles[0] = convertToDegrees(acos((side2 * side2 + side3 * side3 - side1 * side1) / (2.0 * side2 * side3)));
 	angles[1] = convertToDegrees(acos((side1 * side1 + side3 * side3 - side2 * side2) / (2.0 * side1 * side3)));
 	angles[2] = 180.0 - angles[0] - angles[1];
+
+	return angles;
 }

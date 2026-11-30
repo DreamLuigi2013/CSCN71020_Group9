@@ -10,8 +10,17 @@
 #include "rectangle.h"
 #include "rectangleSolver.h"
 
+#define ERROR -1
+#define SUCCESS 0
+
 #define MIN_SHAPE_MENU_VALUE 0
 #define MAX_SHAPE_MENU_VALUE 2
+
+#define X_COORD 0
+#define Y_COORD 1
+#define SIZE_OF_POINT 2
+
+#define NUM_RECT_POINTS 4
 
 // ====================================== DISPLAY FUNCTIONS =======================================
 void printWelcome() {
@@ -30,46 +39,54 @@ void printShapeMenu() {
 	printf_s("2. Rectangle\n"); // Will change to quadrilateral later
 }
 
-int* getShapeMenuInput() {
-	int menuChoice = -1;
+void getShapeMenuInput(int* menuChoice) {
 	bool valid;
 	int scanfValue;
-	char invalidChar;
+	int invalidInputBufferClearer;
 
 	do {
 		valid = false;
 
 		printf_s("Enter a number: ");
-		scanfValue = scanf_s("%d", &menuChoice);
-
-		if (scanfValue == 0) {
+		scanfValue = scanf_s("%d", menuChoice);
+		
+		if (scanfValue == 0 || scanfValue == EOF) {
 			printf("Error, input invalid. Input must be an integer.\n\n");
 
-			while ((invalidChar = getchar()) != '\n' && invalidChar != EOF);
+			while ((invalidInputBufferClearer = getchar()) != '\n' && invalidInputBufferClearer != EOF);
+			
 			continue;
 		}
 
-		if (MIN_SHAPE_MENU_VALUE > menuChoice || menuChoice > MAX_SHAPE_MENU_VALUE) {
+		if (MIN_SHAPE_MENU_VALUE > *menuChoice || *menuChoice > MAX_SHAPE_MENU_VALUE) {
 			printf("Error, input must be between %d and %d.\n\n", MIN_SHAPE_MENU_VALUE, MAX_SHAPE_MENU_VALUE);
 
-			menuChoice = -1;
 			continue;
 		}
 
 		valid = true;
 	} while (!valid);
-
-	return (int*) &menuChoice;
 }
-
 
 // ========================== TRIANGLE ANGLE DISPLAY ==========================
 void printTriangleAngles(double* angles) {
 	printf("\nThe angles of the inputted triangle:\n");
 
-	printf("Angle 1: %lf\n", angles[0]);
-	printf("Angle 2: %lf\n", angles[1]);
-	printf("Angle 3: %lf\n", angles[2]);
+	printf("Angle 1: %.2lf\n", angles[0]);
+	printf("Angle 2: %.2lf\n", angles[1]);
+	printf("Angle 3: %.2lf\n", angles[2]);
+}
+
+// ========================== RECTANGLE POINT DISPLAY =========================
+void displayRectanglePoints(double* rectanglePoints) {
+	// Displays the quadrilateral points
+	for (int point = 0; point < NUM_RECT_POINTS; point++) {
+		double rectPointX = rectanglePoints[point * SIZE_OF_POINT + X_COORD];
+		double rectPointY = rectanglePoints[point * SIZE_OF_POINT + Y_COORD];
+		char* possibleComma = (point != 3) ? ",\n" : "";
+
+		printf("(%.2lf, %.2lf)%s", rectPointX, rectPointY, possibleComma);
+	}
 }
 
 // ===================================== MENU DEPENDANT LOGIC =====================================
@@ -77,11 +94,12 @@ void exitMenuAction(bool* continueProgram) {
 	*continueProgram = false;
 }
 
-void triangleMenuAction() {
+int triangleMenuAction() {
 	printf_s("Triangle selected.\n\n");
 
 	double triangleSidesArr[3] = { 0, 0, 0 };
 	double* triangleSides = getTriangleSides(triangleSidesArr);
+	if (triangleSides == NULL) return ERROR;
 
 	char* triangleSidesResult = analyzeTriangle(triangleSides[0], triangleSides[1], triangleSides[2]);
 
@@ -89,14 +107,16 @@ void triangleMenuAction() {
 
 	if (strcmp(triangleSidesResult, "Not a triangle") != 0) {
 		double triangleAnglesArr[3] = { 0,0,0 };
-		double* triangleAngles = triangleAnglesArr;
+		double* triangleAngles = triangleAngleFinder(triangleSides[0], triangleSides[1], triangleSides[2], triangleAnglesArr);
+		if (triangleAngles == NULL) return ERROR;
 
-		triangleAngleFinder(triangleSides[0], triangleSides[1], triangleSides[2], triangleAngles);
 		printTriangleAngles(triangleAngles);
 	}
+
+	return SUCCESS;
 }
 
-void quadrilateralMenuAction() {
+int quadrilateralMenuAction() {
 	printf_s("Quadrilateral Selected.\n\n");
 
 	double rectanglePointsArr[4][2] =
@@ -107,59 +127,92 @@ void quadrilateralMenuAction() {
 		{ 0, 0 }
 	};
 	double* rectanglePoints = pointsCoordinates(rectanglePointsArr);
+	if (rectanglePoints == NULL) return ERROR;
 
-	// TEMP ======================
-	// Displays the filled rectangle point array
-	int X = 0;
-	int Y = 1;
-	int SIZE_OF_POINT = 2;
+	double rectangleTriangleSideLengthsArr[4][3] =
+	{
+		{ 0, 0, 0 },
+		{ 0, 0, 0 },
+		{ 0, 0, 0 },
+		{ 0, 0, 0 }
+	};
+	double* rectangleTriangleSideLengths = findTriangleLengthsFromRectanglePoints(
+		rectanglePoints, rectangleTriangleSideLengthsArr);
 
-	printf("\n{\n");
-	for (int point = 0; point < 4; point++) {
-		double rectPointX = rectanglePoints[point * SIZE_OF_POINT + X];
-		double rectPointY = rectanglePoints[point * SIZE_OF_POINT + Y];
-		char* possibleComma = (point != 3) ? ", " : "";
+	if (rectangleTriangleSideLengths == NULL) return ERROR;
 
-		printf("    {%.2lf, %.2lf}%s\n", rectPointX, rectPointY, possibleComma);
-	}
-	printf("}\n");
-	// TEMP ======================
+	// Example Points 1: Not a Rectangle
+	// [  0.0   0.0 ]
+	// [  4.0   0.0 ]
+	// [  2.0   2.0 ]
+	// [  0.8   1.6 ]
+	// Example Points 2: Rectangle
+	// [  0.0   0.0 ]
+	// [  4.0   4.0 ]
+	// [  4.0   0.0 ]
+	// [  0.0   4.0 ]
+	// Example Points 3: Rotated Rectangle
+	// [  0.0  0.0 ]
+	// [  3.0  3.0 ]
+	// [ -2.0  2.0 ]
+	// [  1.0  5.0 ]
+	// Example Points 4: Rotated Rectangle 2
+	// [  0.0  0.0 ]
+	// [  3.0  4.0 ]
+	// [ -1.0  2.0 ]
+	// [  4.0  2.0 ]
 
-
-	double* rectangleTriangleSideLengths = findTriangleLengthsFromRectanglePoints(rectanglePoints);
 	bool isRectangle = isARectangle(rectangleTriangleSideLengths);
 
+	printf("The quadrilateral given by these points:\n");
+	displayRectanglePoints(rectanglePoints);
+	printf("\n\n");
+
+	char* rectangleResultMessage = (isRectangle) ? "" : " not";
+
+	printf("Is%s a rectangle", rectangleResultMessage);
+
+	return SUCCESS;
 }
 
 // ============================================= MAIN =============================================
 int main() {
 	bool continueProgram = true;
-	int* shapeChoicePtr;
-	int shapeChoice;
-	
+	int shapeChoice = -1;
+	int* shapeChoicePtr = &shapeChoice;
+	int success_val = 0;
+
 	while (continueProgram) {
+		success_val = SUCCESS;
+
 		printWelcome();
 
 		printShapeMenu();
-		shapeChoicePtr = getShapeMenuInput();
-		shapeChoice = *shapeChoicePtr;
+		getShapeMenuInput(shapeChoicePtr);
 
 		switch (shapeChoice) {
 			case 0:
 				exitMenuAction(&continueProgram);
 				break;
 			case 1:
-				triangleMenuAction();
+				printf("\n");
+				success_val = triangleMenuAction();
 				break;
 			case 2:
-				quadrilateralMenuAction();
+				printf("\n");
+				success_val = quadrilateralMenuAction();
 				break;
 			default:
 				printf_s("Invalid value entered.\n");
 				break;
 		}
+		if (success_val == ERROR) {
+			printf("Unfortunately, there has been an error somewhere in the program.\n");
+			printf("Please try again.\n");
+			printf("Apologies for the inconvience.\n");
+		}
 	}
 
 	printf("\n\n");
-	return 0;
+	return SUCCESS;
 }

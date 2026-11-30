@@ -1,4 +1,5 @@
 #pragma once
+#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -7,13 +8,13 @@ extern "C" {
 void printWelcome();
 
 void printShapeMenu();
-int* getShapeMenuInput();
+void getShapeMenuInput(int* menuChoice);
 
 void printTriangleAngles(double* angles);
 
 void exitMenuAction(bool* continueProgram);
-void triangleMenuAction();
-void quadrilateralMenuAction();
+int triangleMenuAction();
+int quadrilateralMenuAction();
 
 #ifdef __cplusplus
 }
