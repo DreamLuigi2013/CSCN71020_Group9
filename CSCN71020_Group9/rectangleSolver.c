@@ -152,3 +152,13 @@ bool isARectangle(double* rectangleTriangleSideLengths) {
 
 	return true;
 }
+
+double simpleQuadrilateralPerimeterFinder(double* points, double* finalPerimeter)
+{
+
+
+
+
+
+}
+
