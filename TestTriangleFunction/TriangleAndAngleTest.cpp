@@ -295,49 +295,27 @@ namespace TestTriangleFunction
 
         TEST_METHOD(TestZeroSide1Angles)
         {
-            // A zero side should not produce valid triangle angles
+            // A zero side should return NULL and not produce valid triangle angles
             double angles[3] = { 0.0, 0.0, 0.0 };
-            triangleAngleFinder(0.0, 4.0, 5.0, angles);
-            Assert::IsTrue(
-                std::isnan(angles[0]) ||
-                std::isnan(angles[1]) ||
-                std::isnan(angles[2]) ||
-                std::isinf(angles[0]) ||
-                std::isinf(angles[1]) ||
-                std::isinf(angles[2])
-            );
+            double* result = triangleAngleFinder(0.0, 4.0, 5.0, angles);
+            Assert::IsNull(result);
         }
 
         TEST_METHOD(TestZeroSide2Angles)
         {
-            // A zero side should not produce valid triangle angles
+            // A zero side should return NULL and not produce valid triangle angles
             double angles[3] = { 0.0, 0.0, 0.0 };
-            triangleAngleFinder(3.0, 0.0, 5.0, angles);
-            Assert::IsTrue(
-                std::isnan(angles[0]) ||
-                std::isnan(angles[1]) ||
-                std::isnan(angles[2]) ||
-                std::isinf(angles[0]) ||
-                std::isinf(angles[1]) ||
-                std::isinf(angles[2])
-            );
+            double* result = triangleAngleFinder(3.0, 0.0, 5.0, angles);
+            Assert::IsNull(result);
         }
 
         TEST_METHOD(TestZeroSide3Angles)
         {
-            // A zero side should not produce valid triangle angles
+            // A zero side should return NULL and not produce valid triangle angles
             double angles[3] = { 0.0, 0.0, 0.0 };
-            triangleAngleFinder(3.0, 4.0, 0.0, angles);
-            Assert::IsTrue(
-                std::isnan(angles[0]) ||
-                std::isnan(angles[1]) ||
-                std::isnan(angles[2]) ||
-                std::isinf(angles[0]) ||
-                std::isinf(angles[1]) ||
-                std::isinf(angles[2])
-            );
+            double* result = triangleAngleFinder(3.0, 4.0, 0.0, angles);
+            Assert::IsNull(result);
         }
-
         TEST_METHOD(TestNegativeSide1Angles)
         {
             // A negative side should not produce valid triangle angles

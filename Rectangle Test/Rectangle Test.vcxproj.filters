@@ -24,9 +24,18 @@
     <ClCompile Include="..\CSCN71020_Group9\rectangleSolver.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\CSCN71020_Group9\rectangle.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CSCN71020_Group9\rectangle.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CSCN71020_Group9\rectangleSolver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

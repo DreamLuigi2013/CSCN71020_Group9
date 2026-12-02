@@ -135,7 +135,7 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\sumis\source\repos\CSCN71020_Group9222\CSCN71020_Group9;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UseFullPaths>true</UseFullPaths>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -168,6 +168,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\CSCN71020_Group9\rectangle.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="..\CSCN71020_Group9\rectangleSolver.c">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -180,11 +184,16 @@
     <ClCompile Include="Rectangle Test.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\CSCN71020_Group9\rectangle.h" />
+    <ClInclude Include="..\CSCN71020_Group9\rectangleSolver.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CSCN71020_Group9\CSCN71020_Group9.vcxproj">
       <Project>{1d89a798-f38b-4381-9544-24e58b926276}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\TestTriangleFunction\TestTriangleFunction.vcxproj">
+      <Project>{c28756ae-3f32-042f-e62b-b573bd578c90}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

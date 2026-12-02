@@ -9,8 +9,7 @@ double* findTriangleLengthsFromRectanglePoints(double* points, double* triangleS
 
 double convertToDegreesRect(double rad);
 double convertToRadiansRect(double deg);
-double* rectangleTriangleAngleFinder(double side1, double side2, double side3, double* angles);
-bool isARectangle(double* rectangleTriangleSideLengths);
+double* findRectangleTriangleAngles(double side1, double side2, double side3, double* angles);bool isARectangle(double* rectangleTriangleSideLengths);
 
 #ifdef __cplusplus
 }
