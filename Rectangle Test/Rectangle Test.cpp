@@ -82,7 +82,7 @@ namespace PolygonCheckerTests
 			Assert::AreEqual(5.0, sides[2], EPS);
 		}
 
-		// Check that angles add up to 180, find a 90-degree corner, and convert angles cleanly
+		// Check that the angles add up to 180, find a 90-degree corner, and convert angles cleanly
 		TEST_METHOD(FourPoints_AnglesAndConversion_FindsRightAngleAndSumsTo180)
 		{
 			double s1 = 4.0;
