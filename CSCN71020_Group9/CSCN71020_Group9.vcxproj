@@ -22,7 +22,6 @@
     <ClCompile Include="main.c" />
     <ClCompile Include="rectangle.c" />
     <ClCompile Include="rectangleSolver.c" />
-    <ClCompile Include="RectangleSolverBeta.cpp" />
     <ClCompile Include="triangle.c" />
     <ClCompile Include="triangleSolver.c" />
   </ItemGroup>

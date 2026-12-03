@@ -6,6 +6,8 @@
 
 #include "rectangleSolver.h"
 
+#define ERROR -1
+
 #define X_COORD 0
 #define Y_COORD 1
 #define SIZE_OF_POINT 2
@@ -19,6 +21,10 @@
 #define P2 1
 #define P3 2
 #define P4 3
+
+#define NUM_OF_RECT_SIDE_PATHS 3
+#define NUM_OF_QUAD_SIDES 4
+#define NUM_OF_QUAD_POINTS 4
 
 #define SIDE_LEN_1 0
 #define SIDE_LEN_2 1
@@ -153,12 +159,57 @@ bool isARectangle(double* rectangleTriangleSideLengths) {
 	return true;
 }
 
-double simpleQuadrilateralPerimeterFinder(double* points, double* finalPerimeter)
-{
+double findQuadrilateralPerimeter(double* points) {
+	if (points == NULL) return ERROR;
 
+	// AB, BC, CD, AD
+	// AB, BD, CD, AC
+	// AC, BC, BD, AD
+	int pointIndices[3][4] =
+	{
+		{ P1, P2, P3, P4 }, // ABCD
+		{ P1, P2, P4, P3 }, // ABDC
+		{ P2, P3, P2, P4 }  // ACBD
+	};
 
+	double perimeters[3];
+	double perimeter = 0;
 
+	for (int path = 0; path < NUM_OF_RECT_SIDE_PATHS; path++) {
+		for (int i = 0; i < NUM_OF_QUAD_SIDES; i++) {
+			int currentPoint = pointIndices[path][i];
+			int nextPoint = pointIndices[path][(i + 1) % NUM_OF_QUAD_POINTS];
 
+			double x1 = points[currentPoint * SIZE_OF_POINT + X_COORD];
+			double y1 = points[currentPoint * SIZE_OF_POINT + Y_COORD];
 
+			double x2 = points[nextPoint * SIZE_OF_POINT + X_COORD];
+			double y2 = points[nextPoint * SIZE_OF_POINT + Y_COORD];
+
+			double dx = x2 - x1;
+			double dy = y2 - y1;
+			double sideLen;
+
+			sideLen = sqrt(dx * dx + dy * dy);
+			perimeter += sideLen;
+		}
+		perimeters[path] = perimeter;
+		perimeter = 0;
+	}
+
+	// The smallest of the 3 perimeters of the possible paths of the 4 points is
+	// the perimeter of the shape whose lines do not have an intersection.
+	// Aka the shape with lines that are only the outside lines.
+	perimeter = perimeters[0];
+
+	for (int i = 0; i < NUM_OF_RECT_SIDE_PATHS; i++) {
+		if (perimeters[i] < perimeter) {
+			perimeter = perimeters[i];
+		}
+	}
+
+	return perimeter;
 }
+
+double findRectangleArea(double* points);
 

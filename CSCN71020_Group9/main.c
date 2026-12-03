@@ -71,7 +71,6 @@ void getShapeMenuInput(int* menuChoice) {
 // ========================== TRIANGLE ANGLE DISPLAY ==========================
 void printTriangleAngles(double* angles) {
 	printf("\nThe angles of the inputted triangle:\n");
-
 	printf("Angle 1: %.2lf\n", angles[0]);
 	printf("Angle 2: %.2lf\n", angles[1]);
 	printf("Angle 3: %.2lf\n", angles[2]);
@@ -141,27 +140,6 @@ int quadrilateralMenuAction() {
 
 	if (rectangleTriangleSideLengths == NULL) return ERROR;
 
-	// Example Points 1: Not a Rectangle
-	// [  0.0   0.0 ]
-	// [  4.0   0.0 ]
-	// [  2.0   2.0 ]
-	// [  0.8   1.6 ]
-	// Example Points 2: Rectangle
-	// [  0.0   0.0 ]
-	// [  4.0   4.0 ]
-	// [  4.0   0.0 ]
-	// [  0.0   4.0 ]
-	// Example Points 3: Rotated Rectangle
-	// [  0.0  0.0 ]
-	// [  3.0  3.0 ]
-	// [ -2.0  2.0 ]
-	// [  1.0  5.0 ]
-	// Example Points 4: Rotated Rectangle 2
-	// [  0.0  0.0 ]
-	// [  3.0  4.0 ]
-	// [ -1.0  2.0 ]
-	// [  4.0  2.0 ]
-
 	bool isRectangle = isARectangle(rectangleTriangleSideLengths);
 
 	printf("The quadrilateral given by these points:\n");
@@ -171,7 +149,14 @@ int quadrilateralMenuAction() {
 	char* rectangleResultMessage = (isRectangle) ? "" : " not";
 
 	printf("Is%s a rectangle", rectangleResultMessage);
+	printf("\n\n");
 
+	double quadrilateralPerimeter = findQuadrilateralPerimeter(rectanglePoints);
+	if (quadrilateralPerimeter == ERROR) return ERROR;
+
+	printf("The perimeter of the quadrilateral: %.2lf", quadrilateralPerimeter);
+	printf("\n\n");
+	
 	return SUCCESS;
 }
 
