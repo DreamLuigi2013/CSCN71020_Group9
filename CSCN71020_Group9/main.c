@@ -156,6 +156,13 @@ int quadrilateralMenuAction() {
 
 	printf("The perimeter of the quadrilateral: %.2lf", quadrilateralPerimeter);
 	printf("\n\n");
+
+	if (isRectangle) {
+		double rectangleArea = findRectangleArea(rectanglePoints);
+		if (rectangleArea == ERROR) return ERROR;
+
+		printf("The area of the rectangle: %.2lf", rectangleArea);
+	}
 	
 	return SUCCESS;
 }

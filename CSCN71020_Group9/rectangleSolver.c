@@ -211,5 +211,78 @@ double findQuadrilateralPerimeter(double* points) {
 	return perimeter;
 }
 
-double findRectangleArea(double* points);
+double findRectangleArea(double* points) {
+	if (points == NULL) return ERROR;
+
+	double area = 0;
+	double perimeters[3];
+	double perimeter = 0;
+
+	// AB, BC, CD, AD
+	// AB, BD, CD, AC
+	// AC, BC, BD, AD
+	int pointIndices[3][4] =
+	{
+		{ P1, P2, P3, P4 }, // ABCD
+		{ P1, P2, P4, P3 }, // ABDC
+		{ P2, P3, P2, P4 }  // ACBD
+	};
+
+	double sideLengths[3][4] = {
+		{ 0, 0, 0, 0 },
+		{ 0, 0, 0, 0 },
+		{ 0, 0, 0, 0 }
+	};
+
+
+	for (int path = 0; path < NUM_OF_RECT_SIDE_PATHS; path++) {
+		for (int i = 0; i < NUM_OF_QUAD_SIDES; i++) {
+			int currentPoint = pointIndices[path][i];
+			int nextPoint = pointIndices[path][(i + 1) % NUM_OF_QUAD_POINTS];
+
+			double x1 = points[currentPoint * SIZE_OF_POINT + X_COORD];
+			double y1 = points[currentPoint * SIZE_OF_POINT + Y_COORD];
+
+			double x2 = points[nextPoint * SIZE_OF_POINT + X_COORD];
+			double y2 = points[nextPoint * SIZE_OF_POINT + Y_COORD];
+
+			double dx = x2 - x1;
+			double dy = y2 - y1;
+			double sideLen;
+
+			sideLen = sqrt(dx * dx + dy * dy);
+			sideLengths[path][i] = sideLen;
+			perimeter += sideLen;
+		}
+		perimeters[path] = perimeter;
+		perimeter = 0;
+	}
+
+	perimeter = perimeters[0];
+	int outerSideLenPathIndex = 0;
+
+	for (int i = 0; i < NUM_OF_RECT_SIDE_PATHS; i++) {
+		if (perimeters[i] < perimeter) {
+			perimeter = perimeters[i];
+			outerSideLenPathIndex = i;
+		}
+	}
+
+	double smallestSideLen = sideLengths[outerSideLenPathIndex][0];
+	for (int i = 0; i < NUM_OF_QUAD_SIDES; i++) {
+		if (sideLengths[outerSideLenPathIndex][i] < smallestSideLen) {
+			smallestSideLen = sideLengths[outerSideLenPathIndex][i];
+		}
+	}
+
+	double largestSideLen = sideLengths[outerSideLenPathIndex][0];
+	for (int i = 0; i < NUM_OF_QUAD_SIDES; i++) {
+		if (sideLengths[outerSideLenPathIndex][i] > largestSideLen) {
+			largestSideLen = sideLengths[outerSideLenPathIndex][i];
+		}
+	}
+
+	area = smallestSideLen * largestSideLen;
+	return area;
+}
 
