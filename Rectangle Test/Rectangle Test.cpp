@@ -169,5 +169,22 @@ namespace PolygonCheckerTests
 			findTriangleLengthsFromRectanglePoints(points, sides);
 			Assert::IsFalse(isARectangle(sides));
 		}
+		// Check perimeter of a 4x3 rectangle: 4 + 3 + 4 + 3 = 14.0
+		TEST_METHOD(TestRectanglePerimeter4x3)
+		{
+			// Four corners of a 4x3 rectangle: (0,0), (4,0), (4,3), (0,3)
+			double points[8] = { 0.0, 0.0, 4.0, 0.0, 4.0, 3.0, 0.0, 3.0 };
+			double perimeter = findQuadrilateralPerimeter(points);
+			Assert::AreEqual(14.0, perimeter, EPS);
+		}
+
+		// Check area of a 4x3 rectangle: 4 * 3 = 12.0
+		TEST_METHOD(TestRectangleArea4x3)
+		{
+			// Four corners of a 4x3 rectangle: (0,0), (4,0), (4,3), (0,3)
+			double points[8] = { 0.0, 0.0, 4.0, 0.0, 4.0, 3.0, 0.0, 3.0 };
+			double area = findRectangleArea(points);
+			Assert::AreEqual(12.0, area, EPS);
+		}
 	};
 }
