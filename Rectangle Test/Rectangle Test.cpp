@@ -3,8 +3,8 @@
 
 // Tell C++ to read these C header files using C rules
 extern "C" {
-#include "rectangleSolver.h"
-#include "rectangle.h"
+#include "..\CSCN71020_Group9/rectangleSolver.h"
+#include "..\CSCN71020_Group9/rectangle.h"
 }
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
