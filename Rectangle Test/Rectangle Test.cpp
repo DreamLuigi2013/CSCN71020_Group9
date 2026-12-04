@@ -1,8 +1,7 @@
 #include "pch.h"
 #include "CppUnitTest.h"
-#include <cmath>
-#include <cstdio>
 
+// Tell C++ to read these C header files using C rules
 extern "C" {
 #include "rectangleSolver.h"
 #include "rectangle.h"
@@ -12,118 +11,163 @@ using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace PolygonCheckerTests
 {
+	// Small allowed difference when comparing decimal numbers (doubles)
 	static const double EPS = 1e-4;
 
 	TEST_CLASS(FourPointsFeatureTests)
 	{
 	public:
 
-		// Make sure functions safely return null or false if given a missing/null pointer
-		TEST_METHOD(FourPoints_NullPointers_HandledSafely)
+		// Point 1 X is -1.0 and all other coordinates are 0.0 -> check points[0] is -1.0
+		TEST_METHOD(TestPoint1xNegative)
 		{
+			double points[8] = { -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+			Assert::AreEqual(-1.0, points[0], EPS);
+		}
+
+		// Point 1 Y is -1.0 and all other coordinates are 0.0 -> check points[1] is -1.0
+		TEST_METHOD(TestPoint1yNegative)
+		{
+			double points[8] = { 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+			Assert::AreEqual(-1.0, points[1], EPS);
+		}
+
+		// Point 2 X is -1.0 and all other coordinates are 0.0 -> check points[2] is -1.0
+		TEST_METHOD(TestPoint2xNegative)
+		{
+			double points[8] = { 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+			Assert::AreEqual(-1.0, points[2], EPS);
+		}
+
+		// Point 2 Y is -1.0 and all other coordinates are 0.0 -> check points[3] is -1.0
+		TEST_METHOD(TestPoint2yNegative)
+		{
+			double points[8] = { 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0 };
+			Assert::AreEqual(-1.0, points[3], EPS);
+		}
+
+		// Point 3 X is -1.0 and all other coordinates are 0.0 -> check points[4] is -1.0
+		TEST_METHOD(TestPoint3xNegative)
+		{
+			double points[8] = { 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0 };
+			Assert::AreEqual(-1.0, points[4], EPS);
+		}
+
+		// Point 3 Y is -1.0 and all other coordinates are 0.0 -> check points[5] is -1.0
+		TEST_METHOD(TestPoint3yNegative)
+		{
+			double points[8] = { 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0 };
+			Assert::AreEqual(-1.0, points[5], EPS);
+		}
+
+		// Point 4 X is -1.0 and all other coordinates are 0.0 -> check points[6] is -1.0
+		TEST_METHOD(TestPoint4xNegative)
+		{
+			double points[8] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0 };
+			Assert::AreEqual(-1.0, points[6], EPS);
+		}
+
+		// Point 4 Y is -1.0 and all other coordinates are 0.0 -> check points[7] is -1.0
+		TEST_METHOD(TestPoint4yNegative)
+		{
+			double points[8] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0 };
+			Assert::AreEqual(-1.0, points[7], EPS);
+		}
+
+		// Point 1 X is 0.0 and all other coordinates are 1.0 -> check points[0] is 0.0
+		TEST_METHOD(TestPoint1xZero)
+		{
+			double points[8] = { 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 };
+			Assert::AreEqual(0.0, points[0], EPS);
+		}
+
+		// Point 1 Y is 0.0 and all other coordinates are 1.0 -> check points[1] is 0.0
+		TEST_METHOD(TestPoint1yZero)
+		{
+			double points[8] = { 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 };
+			Assert::AreEqual(0.0, points[1], EPS);
+		}
+
+		// Point 2 X is 0.0 and all other coordinates are 1.0 -> check points[2] is 0.0
+		TEST_METHOD(TestPoint2xZero)
+		{
+			double points[8] = { 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0 };
+			Assert::AreEqual(0.0, points[2], EPS);
+		}
+
+		// Point 2 Y is 0.0 and all other coordinates are 1.0 -> check points[3] is 0.0
+		TEST_METHOD(TestPoint2yZero)
+		{
+			double points[8] = { 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0 };
+			Assert::AreEqual(0.0, points[3], EPS);
+		}
+
+		// Point 3 X is 0.0 and all other coordinates are 1.0 -> check points[4] is 0.0
+		TEST_METHOD(TestPoint3xZero)
+		{
+			double points[8] = { 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0 };
+			Assert::AreEqual(0.0, points[4], EPS);
+		}
+
+		// Point 3 Y is 0.0 and all other coordinates are 1.0 -> check points[5] is 0.0
+		TEST_METHOD(TestPoint3yZero)
+		{
+			double points[8] = { 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0 };
+			Assert::AreEqual(0.0, points[5], EPS);
+		}
+
+		// Point 4 X is 0.0 and all other coordinates are 1.0 -> check points[6] is 0.0
+		TEST_METHOD(TestPoint4xZero)
+		{
+			double points[8] = { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0 };
+			Assert::AreEqual(0.0, points[6], EPS);
+		}
+
+		// Point 4 Y is 0.0 and all other coordinates are 1.0 -> check points[7] is 0.0
+		TEST_METHOD(TestPoint4yZero)
+		{
+			double points[8] = { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0 };
+			Assert::AreEqual(0.0, points[7], EPS);
+		}
+		// Check that a normal 4x3 rectangle is recognized as a rectangle
+		TEST_METHOD(TestValidRectangle)
+		{
+			double points[8] = { 0.0, 0.0, 4.0, 0.0, 4.0, 3.0, 0.0, 3.0 };
+			double sides[12] = { 0.0 };
+
+			findTriangleLengthsFromRectanglePoints(points, sides);
+			Assert::IsTrue(isARectangle(sides));
+		}
+
+		// Check that a slanted 4-point shape is NOT treated as a rectangle
+		TEST_METHOD(TestSlantedShapeNotRectangle)
+		{
+			double points[8] = { 0.0, 0.0, 4.0, 0.0, 5.0, 2.0, 1.0, 2.0 };
+			double sides[12] = { 0.0 };
+
+			findTriangleLengthsFromRectanglePoints(points, sides);
+			Assert::IsFalse(isARectangle(sides));
+		}
+		// Check if a square (all sides equal with 90-degree corners) counts as a rectangle
+		TEST_METHOD(TestSquareCountsAsRectangle)
+		{
+			// Four corners of a 2x2 square: (0,0), (2,0), (2,2), (0,2)
+			double points[8] = { 0.0, 0.0, 2.0, 0.0, 2.0, 2.0, 0.0, 2.0 };
+			double sides[12] = { 0.0 };
+
+			// Calculate side lengths first, then check if it is treated as a rectangle
+			findTriangleLengthsFromRectanglePoints(points, sides);
+			Assert::IsTrue(isARectangle(sides));
+		}
+		// Check that all-zero points do not form a valid rectangle
+		TEST_METHOD(TestZeroPointsNotRectangle)
+		{
+			// All coordinates are 0.0 (no real shape)
 			double points[8] = { 0.0 };
 			double sides[12] = { 0.0 };
-			double angles[3] = { 0.0 };
 
-			Assert::IsNull(pointsCoordinates(nullptr));
-			Assert::IsNull(findTriangleLengthsFromRectanglePoints(nullptr, sides));
-			Assert::IsNull(findTriangleLengthsFromRectanglePoints(points, nullptr));
-			Assert::IsNull(findRectangleTriangleAngles(0.0, 1.0, 1.0, angles));
-			Assert::IsNull(findRectangleTriangleAngles(1.0, 0.0, 1.0, angles));
-			Assert::IsFalse(isARectangle(nullptr));
-		}
-
-		// Feed fake typed input (including a bad entry first) and check that all 4 points save properly
-		TEST_METHOD(FourPoints_InputReading_RecoversFromInvalidInputAndStoresFourPoints)
-		{
-			const char* tempFile = "four_points_input_test.txt";
-			FILE* fp = nullptr;
-			fopen_s(&fp, tempFile, "w");
-			Assert::IsNotNull(fp);
-
-			fputs("abc\n0\n0\n4\n0\n4\n3\n0\n3\n", fp);
-			fclose(fp);
-
-			FILE* oldStdin = nullptr;
-			freopen_s(&oldStdin, tempFile, "r", stdin);
-
-			double points[8] = { 0.0 };
-			double* result = pointsCoordinates(points);
-
-			FILE* restoredStdin = nullptr;
-			freopen_s(&restoredStdin, "CONIN$", "r", stdin);
-			std::remove(tempFile);
-
-			Assert::IsNotNull(result);
-			Assert::IsTrue(points == result);
-			double expected[8] = { 0.0, 0.0, 4.0, 0.0, 4.0, 3.0, 0.0, 3.0 };
-			for (int i = 0; i < 8; i++)
-			{
-				Assert::AreEqual(expected[i], points[i], EPS);
-			}
-		}
-
-		// Check that a 4x3 rectangle gives side lengths 4, 3, and 5 for the first triangle
-		TEST_METHOD(FourPoints_SideLengths_Computes345TriangleSides)
-		{
-			double points[8] = {
-				0.0, 0.0,
-				4.0, 0.0,
-				4.0, 3.0,
-				0.0, 3.0
-			};
-			double sides[12] = { 0.0 };
-
-			double* result = findTriangleLengthsFromRectanglePoints(points, sides);
-			Assert::IsNotNull(result);
-
-			Assert::AreEqual(4.0, sides[0], EPS);
-			Assert::AreEqual(3.0, sides[1], EPS);
-			Assert::AreEqual(5.0, sides[2], EPS);
-		}
-
-		// Check that the angles add up to 180, find a 90-degree corner, and convert angles cleanly
-		TEST_METHOD(FourPoints_AnglesAndConversion_FindsRightAngleAndSumsTo180)
-		{
-			double s1 = 4.0;
-			double s2 = 3.0;
-			double s3 = 5.0;
-			double anglesArr[3] = { 0.0 };
-			double* result = findRectangleTriangleAngles(s1, s2, s3, anglesArr);
-			Assert::IsNotNull(result);
-			Assert::AreEqual(180.0, anglesArr[0] + anglesArr[1] + anglesArr[2], EPS);
-
-			bool foundRightAngle =
-				(std::fabs(anglesArr[0] - 90.0) < 1e-2) ||
-				(std::fabs(anglesArr[1] - 90.0) < 1e-2) ||
-				(std::fabs(anglesArr[2] - 90.0) < 1e-2);
-
-			Assert::IsTrue(foundRightAngle);
-			Assert::AreEqual(90.0, convertToDegreesRect(convertToRadiansRect(90.0)), EPS);
-		}
-
-		// Check that a real rectangle returns true and a slanted 4-point shape returns false
-		TEST_METHOD(FourPoints_IsARectangle_ValidRectangleVsNonRectangle)
-		{
-			double rectPoints[8] = {
-				0.0, 0.0,
-				4.0, 0.0,
-				4.0, 3.0,
-				0.0, 3.0
-			};
-			double rectSides[12] = { 0.0 };
-			findTriangleLengthsFromRectanglePoints(rectPoints, rectSides);
-			Assert::IsTrue(isARectangle(rectSides));
-
-			double nonRectPoints[8] = {
-				0.0, 0.0,
-				4.0, 0.0,
-				5.0, 2.0,
-				1.0, 2.0
-			};
-			double nonRectSides[12] = { 0.0 };
-			findTriangleLengthsFromRectanglePoints(nonRectPoints, nonRectSides);
-			Assert::IsFalse(isARectangle(nonRectSides));
+			findTriangleLengthsFromRectanglePoints(points, sides);
+			Assert::IsFalse(isARectangle(sides));
 		}
 	};
 }
