@@ -186,5 +186,36 @@ namespace PolygonCheckerTests
 			double area = findRectangleArea(points);
 			Assert::AreEqual(12.0, area, EPS);
 		}
+		TEST_METHOD(TestNegativePoint1Area2x2)
+		{
+			// Four corners of a 2x2 rectangle: (-1,0), (-1,2), (1,0), (1,2)
+			double points[8] = { -1.0, 0.0, -1.0, 2.0, 1.0, 0.0, 1.0, 2.0 };
+			double area = findRectangleArea(points);
+			Assert::AreEqual(4, area, EPS);
+		}
+
+		TEST_METHOD(TestNegativePoint2Area2x2)
+		{
+			// Four corners of a 2x2 rectangle: (-1,0), (-1,-2), (1,0), (1,-2)
+			double points[8] = { -1.0, 0.0, -1.0, -2.0, 1.0, 0.0, 1.0, -2.0 };
+			double area = findRectangleArea(points);
+			Assert::AreEqual(4, area, EPS);
+		}
+
+		TEST_METHOD(TestNegativePoint3Area2x2)
+		{
+			// Four corners of a 2x2 rectangle: (1,0), (1,2), (-1,0), (-1,2)
+			double points[8] = { 1.0, 0.0, 1.0, 2.0, -1.0, 0.0, -1.0, 2.0 };
+			double area = findRectangleArea(points);
+			Assert::AreEqual(4, area, EPS);
+		}
+
+		TEST_METHOD(TestNegativePoint4Area2x2)
+		{
+			// Four corners of a 2x2 rectangle: (1,0), (1,-2), (-1,0), (-1,-2)
+			double points[8] = { -1.0, 0.0, -1.0, -2.0, 1.0, 0.0, 1.0, -2.0 };
+			double area = findRectangleArea(points);
+			Assert::AreEqual(4, area, EPS);
+		}
 	};
 }
