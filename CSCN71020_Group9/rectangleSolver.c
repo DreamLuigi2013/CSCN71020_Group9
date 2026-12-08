@@ -40,7 +40,7 @@ double* findTriangleLengthsFromRectanglePoints(double* points, double* triangleS
 	// [ 0  0  0 ] triangle3
 	// [ 0  0  0 ] triangle4
 
-	// This is an array representing the triangles but insetad of actual points, they are the indices of the points
+	// This is an array representing the triangles but instead of actual points, they are the indices of the points
 	int pointIndices[4][3] =
 	{
 		{ P1, P2, P3 }, // [ 0  1  2 ] | [ A  B  C ] | 0 > 1 > 2 > 0 | A > B > C > A
@@ -49,10 +49,10 @@ double* findTriangleLengthsFromRectanglePoints(double* points, double* triangleS
 		{ P2, P3, P4 }  // [ 1  2  3 ] | [ B  C  D ] | 1 > 2 > 3 > 1 | B > C > D > B
 	};
 
-	// Loop 1: trangle1 gets assigned sides AB, BC, CA
-	// Loop 2: trangle2 gets assigned sides AB, BD, DA
-	// Loop 3: trangle3 gets assigned sides AC, CD, DA
-	// Loop 4: trangle4 gets assigned sides BC, CD, DB
+	// Loop 1: triangle1 gets assigned sides AB, BC, CA
+	// Loop 2: triangle2 gets assigned sides AB, BD, DA
+	// Loop 3: triangle3 gets assigned sides AC, CD, DA
+	// Loop 4: triangle4 gets assigned sides BC, CD, DB
 
 	// For each of the 4 corner triangles of the quadrilateral that the 4 points form.
 	for (int tri = 0; tri < NUM_OF_TRIANGLES; tri++) {
@@ -60,9 +60,9 @@ double* findTriangleLengthsFromRectanglePoints(double* points, double* triangleS
 		for (int i = 0; i < NUM_OF_TRI_SIDES; i++) {
 			// Set the current index of the point we are looking to a variable
 			// The right side of the assignment is an index
-			// in a matrix called pointsIndice
-			// which holds the indexs for the points in the points array
-			int currPointIndex = pointIndices[tri][i];        
+			// in a matrix called pointIndices
+			// which holds the indices for the points in the points array
+			int currPointIndex = pointIndices[tri][i];
 			
 			// Set nextPointIndex to the the point next to the currPointIndex.
 			// If currPointIndex is on the last point index for that row, 
@@ -92,11 +92,12 @@ double* findTriangleLengthsFromRectanglePoints(double* points, double* triangleS
 	return triangleSideLengths;
 }
 
-
+// Converts Radians to Degrees
 double convertToDegreesRect(double rad) {
 	return rad * (180.0 / M_PI);
 }
 
+// Converts Degrees to Radians
 double convertToRadiansRect(double deg) {
 	return deg * (M_PI / 180.0);
 }
@@ -130,7 +131,7 @@ bool isARectangle(double* rectangleTriangleSideLengths) {
 		double s2 = rectangleTriangleSideLengths[tri * NUM_OF_TRI_SIDES + SIDE_LEN_2];
 		double s3 = rectangleTriangleSideLengths[tri * NUM_OF_TRI_SIDES + SIDE_LEN_3];
 		
-		// Get the angles to each corresponding side and store to arr
+		// Get the angles to each corresponding side and store to array
 		double anglesArr[3] = { 0,0,0 };
 		double* angles = findRectangleTriangleAngles(s1, s2, s3, anglesArr);
 		if (angles == NULL) return false;
@@ -152,7 +153,7 @@ bool isARectangle(double* rectangleTriangleSideLengths) {
 			}
 		}
 
-		// If the current trangle has no 90 degree angle, then the quadrilateral is not a rectangle
+		// If the current triangle has no 90 degree angle, then the quadrilateral is not a rectangle
 		if (!currTriHas90) return false;
 	}
 
@@ -162,24 +163,34 @@ bool isARectangle(double* rectangleTriangleSideLengths) {
 double findQuadrilateralPerimeter(double* points) {
 	if (points == NULL) return ERROR;
 
+	// Line Paths
 	// AB, BC, CD, AD
 	// AB, BD, CD, AC
 	// AC, BC, BD, AD
-	int pointIndices[3][4] =
+	// This array stores the 3 different paths you can travel along the quadrilateral. It stores the indices of the points.
+	// Each path has a different perimeter due to each path having 2 lines that differ from each other path
+	int quadrilateralPerimeterPointPaths[3][4] =
 	{
 		{ P1, P2, P3, P4 }, // ABCD
 		{ P1, P2, P4, P3 }, // ABDC
-		{ P2, P3, P2, P4 }  // ACBD
+		{ P1, P3, P2, P4 }  // ACBD
 	};
 
+	// Perimeter array to store the 3 path perimeters
 	double perimeters[3];
 	double perimeter = 0;
 
+	// For each quadrilateral side of the 3 paths...
 	for (int path = 0; path < NUM_OF_RECT_SIDE_PATHS; path++) {
 		for (int i = 0; i < NUM_OF_QUAD_SIDES; i++) {
-			int currentPoint = pointIndices[path][i];
-			int nextPoint = pointIndices[path][(i + 1) % NUM_OF_QUAD_POINTS];
+			// Set the current point index starting at the very first point index on the first path
+			int currentPoint = quadrilateralPerimeterPointPaths[path][i];
+			// The next point is the current in the array plus 1 and the modulo 
+			// is for if the current is the 4th point in that path, the next point will wrap back
+			// to the first so the loop is closed and it is a full path
+			int nextPoint = quadrilateralPerimeterPointPaths[path][(i + 1) % NUM_OF_QUAD_POINTS];
 
+			// Get the x and y coordinates from the points array
 			double x1 = points[currentPoint * SIZE_OF_POINT + X_COORD];
 			double y1 = points[currentPoint * SIZE_OF_POINT + Y_COORD];
 
@@ -190,10 +201,12 @@ double findQuadrilateralPerimeter(double* points) {
 			double dy = y2 - y1;
 			double sideLen;
 
+			// Find each side length for that path and sum it to get the total perimeter of that path
 			sideLen = sqrt(dx * dx + dy * dy);
 			perimeter += sideLen;
 		}
 		perimeters[path] = perimeter;
+		// reset to 0 so each perimeter of the path starts at zero before adding
 		perimeter = 0;
 	}
 
@@ -218,14 +231,12 @@ double findRectangleArea(double* points) {
 	double perimeters[3];
 	double perimeter = 0;
 
-	// AB, BC, CD, AD
-	// AB, BD, CD, AC
-	// AC, BC, BD, AD
-	int pointIndices[3][4] =
+	// Exact same perimeter logic
+	int quadrilateralPerimeterPointPaths[3][4] =
 	{
 		{ P1, P2, P3, P4 }, // ABCD
 		{ P1, P2, P4, P3 }, // ABDC
-		{ P2, P3, P2, P4 }  // ACBD
+		{ P1, P3, P2, P4 }  // ACBD
 	};
 
 	double sideLengths[3][4] = {
@@ -234,11 +245,10 @@ double findRectangleArea(double* points) {
 		{ 0, 0, 0, 0 }
 	};
 
-
 	for (int path = 0; path < NUM_OF_RECT_SIDE_PATHS; path++) {
 		for (int i = 0; i < NUM_OF_QUAD_SIDES; i++) {
-			int currentPoint = pointIndices[path][i];
-			int nextPoint = pointIndices[path][(i + 1) % NUM_OF_QUAD_POINTS];
+			int currentPoint = quadrilateralPerimeterPointPaths[path][i];
+			int nextPoint = quadrilateralPerimeterPointPaths[path][(i + 1) % NUM_OF_QUAD_POINTS];
 
 			double x1 = points[currentPoint * SIZE_OF_POINT + X_COORD];
 			double y1 = points[currentPoint * SIZE_OF_POINT + Y_COORD];
@@ -251,6 +261,7 @@ double findRectangleArea(double* points) {
 			double sideLen;
 
 			sideLen = sqrt(dx * dx + dy * dy);
+			// Store the side lengths in an array this time so they can be used to calculate the rectangle's area
 			sideLengths[path][i] = sideLen;
 			perimeter += sideLen;
 		}
@@ -258,6 +269,7 @@ double findRectangleArea(double* points) {
 		perimeter = 0;
 	}
 
+	// Search for the index/path where the four lines are the outside lines
 	perimeter = perimeters[0];
 	int outerSideLenPathIndex = 0;
 
@@ -268,6 +280,7 @@ double findRectangleArea(double* points) {
 		}
 	}
 
+	// Find the smallest side length for that path(the width)
 	double smallestSideLen = sideLengths[outerSideLenPathIndex][0];
 	for (int i = 0; i < NUM_OF_QUAD_SIDES; i++) {
 		if (sideLengths[outerSideLenPathIndex][i] < smallestSideLen) {
@@ -275,6 +288,7 @@ double findRectangleArea(double* points) {
 		}
 	}
 
+	// Find the largest side length for that path(the length)
 	double largestSideLen = sideLengths[outerSideLenPathIndex][0];
 	for (int i = 0; i < NUM_OF_QUAD_SIDES; i++) {
 		if (sideLengths[outerSideLenPathIndex][i] > largestSideLen) {
@@ -282,7 +296,7 @@ double findRectangleArea(double* points) {
 		}
 	}
 
-	area = smallestSideLen * largestSideLen;
+	//              A = L * W
+	area = largestSideLen * smallestSideLen;
 	return area;
 }
-
